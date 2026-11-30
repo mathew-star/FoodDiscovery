@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { and, desc, eq, gte, inArray, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, or, sql, type SQL } from 'drizzle-orm';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import { getDb, withTransaction, type Database } from '@/db/client';
 import {
@@ -67,7 +67,13 @@ function candidateQuery(db: Database, textRank: SQL<number>) {
 }
 
 const liveDish = (cityId: string) =>
-  and(eq(branches.cityId, cityId), eq(branches.status, 'active'), eq(branchDishes.isActive, true));
+  and(
+    eq(branches.cityId, cityId),
+    eq(branches.status, 'active'),
+    eq(branches.listing, 'listed'),
+    eq(branchDishes.isActive, true),
+    eq(branchDishes.status, 'active'),
+  );
 
 /*
   One transaction so SET LOCAL scopes the trigram threshold to these statements; the default 0.6
@@ -94,7 +100,7 @@ export async function searchCatalogue(
       .leftJoin(canonicalDishAliases, eq(canonicalDishAliases.canonicalDishId, canonicalDishes.id))
       .where(or(wordMatch(query, canonicalDishes.name), wordMatch(query, canonicalDishAliases.alias)))
       .groupBy(canonicalDishes.id)
-      .orderBy(desc(canonicalRankSql))
+      .orderBy(desc(canonicalRankSql), asc(canonicalDishes.name))
       .limit(limits.groupLimit * 2);
 
     const canonicalRank = new Map(canonicalMatches.map((match) => [match.id, match.textRank]));
@@ -138,7 +144,14 @@ export async function searchCatalogue(
       })
       .from(branches)
       .innerJoin(localities, eq(localities.id, branches.localityId))
-      .where(and(eq(branches.cityId, cityId), eq(branches.status, 'active'), wordMatch(query, branches.name)))
+      .where(
+        and(
+          eq(branches.cityId, cityId),
+          eq(branches.status, 'active'),
+          eq(branches.listing, 'listed'),
+          wordMatch(query, branches.name),
+        ),
+      )
       .orderBy(desc(wordSimilarity(query, branches.name)), sql`${branches.foodScore} desc nulls last`)
       .limit(limits.branchLimit);
     const areas = await tx

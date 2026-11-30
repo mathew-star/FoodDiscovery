@@ -49,6 +49,19 @@ Deviations from `docs/spec/MVP-SPEC.md` and choices the spec leaves open. Add a 
 | D39 | Guest saves are a device list (`fdn:saves`, ≤ 20, validated on read) that stores a display snapshot (name, place, link, diet) so `/saved` renders without a request; the 21st save shows the sign-in prompt. `/saved` is a public route until accounts import device saves in P3 | Spec W2 "stored on device" | No server state for guests |
 | D40 | Discover "Trending near you" ships at most 60 candidates, pre-ranked server-side with trending weights and no location; the browser narrows to 5 km and falls back to "Trending across Hyderabad" below 4 items | Spec §3.5 per-locality cached query | Bounded page weight; same cache for every guest |
 | D41 | Email goes through `infra/email.ts`: Resend's HTTP API via `fetch` (no SDK) with sender `EMAIL_FROM` (Resend's test sender when unset). Without a key outside production, or when `EMAIL_OUTBOX_DIR` is set, each email is written as a JSON file instead; Playwright reads the links from there. The outbox is refused on Vercel production. Logs record only the email kind. D2 sign-in limits count attempts, not only failures | Resend SDK; spec silent on test transport | One small fetch call instead of a dependency; e2e covers the real verification and reset links |
+| D42 | Member saves go to the default "Want to try" list. `MemberSync` (a header `<Suspense>` slot) marks the browser as signed in, imports any device saves through `importDeviceSavesAction` (valid targets only, de-duplicated, then the device list is cleared) and loads the saved keys; Save buttons toggle optimistically and roll back on failure. Default lists are created lazily and idempotently (partial unique index). "Been there" fills from ratings in P3 | Spec E1-4 "imported on first login" | Import runs at every sign-in while the device still holds saves, so a failed first attempt retries; no session state on the client beyond a flag |
+| D43 | Two status axes. Branches: `listing` (`provisional`, `listed`, `rejected`, `merged`; moderation) separate from `status` (`active`, `temporarily_closed`, `permanently_closed`; real world). Dishes: `status` (`pending`, `active`, `rejected`, `merged`, `archived`) separate from `is_active` ("served now"). "Claimed" is a `branch_owners` row, not a status | Owner-claim proposal's single `status` | Different people change them for different reasons; revoking a claim must not touch listing (docs/CONTRIBUTIONS.md §2) |
+| D44 | Sample scores come from real `dish_ratings` rows by 180 fictional sample members (`@sample.fdn.invalid`, no password, cannot sign in) and are computed with the same `features/ratings/lib/aggregate.ts` the app uses; `db:reseed` removes those members | D19 aggregate-only seed | The first real rating would otherwise recompute a seeded dish from nothing |
+| D45 | Rating weight uses the member's **current** trust level; `trust_at_time` is stored for audit only | Proposal stores trust at rating time | Bans, purges and promotions apply to old ratings without rewriting them |
+| D46 | A rating submission recomputes the touched dish scores and the branch food/aspect scores synchronously in its own transaction; a nightly full recompute (Inngest, with the trust job) repairs anything missed. No outbox table until P4 fan-out | Spec E6-4 job within 60 s; proposal's outbox | Meets "within 60 s" with no queue; read-your-own-writes via `updateTag` |
+| D47 | A pending dish activates on corroboration only when its distinct current raters' trust weights sum to ≥ 1.5 (`ranking_config.dish_activation`), on Ops approval, or on a confident canonical match by a T1+ member at a listed branch | Proposal: "a second person rates it" | Two throwaway accounts cannot list a dish |
+| D48 | The dish fingerprint keeps a canonical dish's own tokens when the cleaned name equals a canonical name or alias, before stop words are dropped | Proposal's plain stop-word list | "Double ka meetha" must not lose "double" |
+| D49 | No menu-photo reading (Flow E) while D4 holds; menus are entered by hand | Proposal's Vision AI menu reader | No LLM in the MVP |
+| D50 | §7.1 quotas live in `ranking_config.action_limits`; the limiter takes a `cost`, so a submission of N dish ratings uses N of the member's (by trust) and the IP's daily allowance | Spec §7.1 | One limiter call per policy, exact to the spec's per-rating counts |
+| D51 | "Been there" shows every branch the member has current ratings at, plus items they add by hand; rated places are not copied into `list_items` | D42 note | No second copy to keep in sync |
+| D52 | Dish contributions (fingerprint match, pending cards, aliases, activation, `new_dish` review tasks) live in the ratings feature: a new dish is always born inside a rating submission and must share its transaction. Duplicate inserts use `ON CONFLICT DO NOTHING` then re-read, so a race never aborts the transaction. The rate sheet shows only live dishes unprompted; pending ones appear when searched for. New-dish quota per trust level in `action_limits.newDishes` | Proposal's separate dishes service | Cross-feature service calls are not allowed (AGENTS); one transaction keeps rating and card consistent |
+| D53 | Trust levels (spec §2.2) are recomputed nightly from counted contributions (current, non-suspect ratings on live dishes at listed branches) and account age; thresholds in `ranking_config.trust_rules`. T2 also needs ≥ 10 fact confirmations with ≥ 80% agreement, so nobody reaches T2 until facts ship in P5; the seed assigns no T2. Founding is never computed | Spec §2.2 "approved contributions" undefined | A clear, testable count; T2 is not granted without the evidence the spec asks for |
+| D54 | Jobs: `profile-recompute-trust` runs at 03:00 IST and then emits `ratings/recompute-all`, which rebuilds every score (concurrency 1, 2 retries) and revalidates `branch-dishes`, `branches`, `search` stale-while-revalidate. The Inngest serve handler lives in `features/jobs/server/handler.ts` because `app/` may not import `infra/` | Separate crons | Scores always use the night's new trust levels; no lint exception |
 
 ## 2. Repository layout
 
@@ -94,7 +107,7 @@ instrumentation.ts
 tests/e2e/      Playwright; unit tests sit beside code as *.test.ts
 ```
 
-**Domains:** `shell` (top bar, bottom nav, footer, sign-in prompt, service worker), `landing` (marketing page at `/`, D17/D28), `content` (static pages), `auth`, `profile`, `geo` (cities, localities), `places` (brands, branches, hours), `dishes` (canonical dishes, branch dishes, leaderboards), `search`, `discover`, `ratings`, `posts`, `comments`, `votes`, `communities`, `saves` (saves, lists), `battles`, `facts`, `media`, `notifications`, `moderation`, `analytics`, `admin`.
+**Domains:** `shell` (top bar, bottom nav, footer, sign-in prompt, service worker), `landing` (marketing page at `/`, D17/D28), `content` (static pages), `auth`, `profile`, `geo` (cities, localities), `places` (brands, branches, hours), `dishes` (canonical dishes, branch dishes, leaderboards), `search`, `discover`, `ratings`, `posts`, `comments`, `votes`, `communities`, `saves` (saves, lists), `battles`, `facts`, `media`, `notifications`, `moderation`, `analytics`, `admin`, `jobs` (Inngest serve handler only, D54).
 
 **Top-level routes** are listed in the `proxy.ts` matcher (D14). Adding a top-level route means adding it there and to `proxy.test.ts`.
 
@@ -149,17 +162,18 @@ All tables: `id uuid` (v7), `created_at`, `updated_at`; soft delete via `deleted
 | geo | `cities`, `localities` (center `geography`, boundary polygon, is_launch) |
 | places | `brands`, `branches` (slug, brand, locality, `location geography(Point)`, status, price_band, veg_only, tags[] for occasion chips, food_score, aspect scores), `branch_hours`, `branch_cuisines`, `cuisines`, `slug_redirects` |
 | facts | `facts` (branch, field, value jsonb, source, verified_at, freshness_days), `fact_confirmations`, `fact_proposals` |
-| dishes | `dish_categories`, `canonical_dishes`, `canonical_dish_aliases`, `branch_dishes` (price_paise, diet, is_signature, score, loved_pct, rating_count, weight_sum, scored_at, last_seen_at), `leaderboard_snapshots` |
+| dishes | `dish_categories`, `canonical_dishes`, `canonical_dish_aliases`, `branch_dishes` (price_paise, diet, is_signature, status, source, created_by, normalized_name, fingerprint with partial unique per branch, score, loved_pct, rating_count, weight_sum, scored_at), `branch_dish_aliases`, `leaderboard_snapshots` |
 | users | Better Auth tables `users`, `sessions`, `accounts`, `verifications`; `profiles` (user_id pk, username lower-unique `^[a-z0-9_]{3,20}$`, display_name, bio ≤ 160, diet `veg|jain|egg|nonveg`, cuisines[] ≤ 5, home_locality, role, trust_level, adult_confirmed_at, onboarded_at), `username_redirects`, `brand_affiliations`, `user_blocks`, `devices` |
-| ratings | `dish_ratings` (user, branch_dish, sentiment, post_id, disclosure, suspect, active, superseded_at), `aspect_ratings` (value/service/ambience, would_return) |
+| ratings | `dish_ratings` (user, branch_dish, sentiment, `is_current` with partial unique per user and dish, disclosure, suspect, trust_at_time, post_id), `branch_aspect_ratings` (value/service/ambience good/okay/poor, would_return, `is_current`), `brand_affiliations` (D43–D46; lifecycle in docs/CONTRIBUTIONS.md) |
 | content | `posts` (type experience/question/discussion, community, title, body, disclosure, embed_url, status, score, hot, on_site), `post_media`, `post_entities`, `comments` (parent, depth ≤ 6, path, accepted, status), `post_votes`, `comment_votes` |
 | communities | `communities` (kind city/locality/topic), `community_members`, `community_moderators`, `community_pins`, `community_requests` |
-| saves | `lists` (kind want_to_try/been_there/custom, visibility), `list_items` (branch or branch_dish, rank, note) |
+| saves | `lists` (user, kind `want_to_try|been_there|custom` with one default of each per member, title, description, visibility `private|public`), `list_items` (branch, optional branch dish, note ≤ 280, position; unique per list and entity; ≤ 100 per list in the service) |
 | battles | `battles` (canonical dish, two branch dishes, opens_at, closes_at, status, result), `battle_votes` |
 | media | `media` (r2 key, mime, width, height, phash, screen_status) |
 | notifications | `notifications`, `push_subscriptions`, `notification_prefs`, `visit_nudges` |
 | moderation | `reports`, `moderation_cases`, `moderation_actions`, `strikes`, `appeals`, `audit_log` |
 | analytics | `analytics_events` (name, device_id, user_id, branch_id, branch_dish_id, props jsonb, occurred_at; no FKs, partitions deferred, D34) |
+| review | `review_tasks` (kind, entity, branch, priority, state open/resolved with one open task per kind and entity, resolution) |
 | config | `ranking_config` (key, value jsonb, updated_by) |
 
 Extensions: `postgis`, `pg_trgm`, `unaccent`. Required indexes: GiST on locations, trigram GIN on `f_unaccent(lower(name))` for dishes, canonical dishes, aliases, branches, localities and cuisines (D35), GIN on `branches.tags`, partial unique `(user_id, branch_dish_id) where active` on `dish_ratings`, unique votes per `(user, target)`.
@@ -169,9 +183,9 @@ Extensions: `postgis`, `pg_trgm`, `unaccent`. Required indexes: GiST on location
 | Function | Trigger | Spec |
 | --- | --- | --- |
 | `ratings/recompute-dish` | `rating/created` debounced 30 s per branch dish | §6.1, E6-4 |
-| `ratings/recompute-all` | cron nightly 03:00 IST | §6.1–6.2 |
+| `ratings-recompute-all` | event `ratings/recompute-all` (sent by the trust job) | §6.1–6.2, D46, D54 |
 | `posts/hot-decay` | cron every 15 min | §6.4 |
-| `profile/recompute-trust` | cron nightly + `moderation/action` | §2.2 |
+| `profile-recompute-trust` | cron 03:00 IST (later also `moderation/action`) | §2.2, D53 |
 | `dishes/leaderboards` | cron hourly; weekly snapshot Mon 00:00 | §6.8 |
 | `moderation/review-bomb-scan` | `rating/created` + nightly | §7.3 |
 | `media/screen-photo` | `media/uploaded` | §7.2 (D4) |
@@ -217,7 +231,8 @@ Names only; values live in local `.env` and Vercel project settings, never in ch
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in when enabled (D1); OAuth redirect URI `{BETTER_AUTH_URL}/api/auth/callback/google` |
 | `STARTUP_CHECKS` | `1` runs Neon/Redis/R2 checks at server start; unset on Vercel |
 | `VERCEL_PROJECT_PRODUCTION_URL` | Set by Vercel; used for `metadataBase`, sitemap and robots (falls back to `http://localhost:3000`) |
-| `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY` | Inngest (to add before Phase 3) |
+| `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY` | Inngest; without them `/api/inngest` answers 500 in production |
+| `INNGEST_DEV` | `1` locally with `bun run inngest:dev` |
 | `R2_PUBLIC_URL` | Public/CDN origin for photos (to add before Phase 4) |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Web push (to add before Phase 6) |
 | `LOG_LEVEL` | pino |

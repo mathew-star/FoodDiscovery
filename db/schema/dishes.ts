@@ -11,11 +11,16 @@ import {
   timestamp,
   uniqueIndex,
   uuid,
+  type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
+import { users } from './auth';
 import { id, timestamps } from './columns';
 import { branches } from './places';
 
 export const diet = pgEnum('diet', ['veg', 'egg', 'nonveg']);
+/** Listing lifecycle of a dish card (docs/CONTRIBUTIONS.md §2); only `active` cards count and rank. */
+export const dishStatus = pgEnum('dish_status', ['pending', 'active', 'rejected', 'merged', 'archived']);
+export const dishSource = pgEnum('dish_source', ['seed', 'community', 'owner', 'ops']);
 
 export const dishCategories = pgTable('dish_categories', {
   id: id(),
@@ -69,7 +74,16 @@ export const branchDishes = pgTable(
     diet: diet('diet').notNull(),
     isJain: boolean('is_jain').notNull().default(false),
     isSignature: boolean('is_signature').notNull().default(false),
+    // "Served now": false greys a dish out but keeps its ratings readable.
     isActive: boolean('is_active').notNull().default(true),
+    status: dishStatus('status').notNull().default('active'),
+    source: dishSource('source').notNull().default('seed'),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    mergedIntoId: uuid('merged_into_id').references((): AnyPgColumn => branchDishes.id),
+    ownerManaged: boolean('owner_managed').notNull().default(false),
+    // Duplicate detection (docs/CONTRIBUTIONS.md §5.1); written by the app, backfilled for old rows.
+    normalizedName: text('normalized_name'),
+    fingerprint: text('fingerprint'),
     score: real('score'),
     lovedPct: real('loved_pct'),
     ratingCount: integer('rating_count').notNull().default(0),
@@ -86,5 +100,30 @@ export const branchDishes = pgTable(
     uniqueIndex('branch_dishes_branch_slug_key').on(table.branchId, table.slug),
     index('branch_dishes_canonical_score_idx').on(table.canonicalDishId, table.score),
     index('branch_dishes_branch_score_idx').on(table.branchId, table.score),
+    index('branch_dishes_status_idx').on(table.status),
+    // Two people adding the same dish at once get one card (Gate 2).
+    uniqueIndex('branch_dishes_branch_fingerprint_key')
+      .on(table.branchId, table.fingerprint)
+      .where(sql`${table.status} in ('pending', 'active') and ${table.fingerprint} is not null`),
   ],
+);
+
+export const aliasSource = pgEnum('alias_source', ['typed', 'merge', 'owner', 'seed']);
+
+/** Every spelling people used for a dish card, for matching and search. */
+export const branchDishAliases = pgTable(
+  'branch_dish_aliases',
+  {
+    id: id(),
+    branchDishId: uuid('branch_dish_id')
+      .notNull()
+      .references(() => branchDishes.id, { onDelete: 'cascade' }),
+    rawText: text('raw_text').notNull(),
+    normalizedText: text('normalized_text').notNull(),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    submittedPricePaise: integer('submitted_price_paise'),
+    how: aliasSource('how').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('branch_dish_aliases_dish_text_key').on(table.branchDishId, table.normalizedText)],
 );

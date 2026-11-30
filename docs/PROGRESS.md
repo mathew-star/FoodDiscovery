@@ -1,13 +1,13 @@
 # Progress
 
-Update at the end of every phase in the PR that closes it: tick items, note deviations (and add them to `docs/ARCHITECTURE.md` §Decisions), record the closing PR.
+Update at the end of every phase in the PR that closes it: tick items, note deviations (and add them to `docs/ARCHITECTURE.md` §Decisions), record the closing PR. The one-page overview of where everything stands is `docs/STATUS.md`.
 
 | Phase | Status | Closing PR |
 | --- | --- | --- |
 | P0 Foundations | Done | branch `claude/food-discovery-audit-7wepur` |
-| P1 Catalogue | In progress | — |
-| P2 Search and Discover | In progress | — |
-| P3 Accounts and ratings | In progress | — |
+| P1 Catalogue | Done except admin entity editing, maps, live OG check | — |
+| P2 Search and Discover | Done except Discover sections that need P4/P5 data | — |
+| P3 Accounts and ratings | In progress (places, Ops queue, claims, settings, custom lists left) | — |
 | P4 Posts, comments, communities | Not started | — |
 | P5 Battles, leaderboards, living facts | Not started | — |
 | P6 Safety, notifications, admin, launch | Not started | — |
@@ -96,10 +96,14 @@ Notes:
 - [x] Better Auth email + password (D1): sign up, verify by email, sign in, sign out, forgot and reset password; D2 password policy and limits; Resend client with dev/e2e outbox (D41); `users`/`sessions`/`accounts`/`verifications`/`profiles` migration (`20261025113625_auth_profiles`)
 - [x] Header Sign in / avatar, `/saved` account panel; Playwright W2 sign-up → verify → resume, unverified sign-in, reset, axe on auth pages
 - [x] Onboarding (E1-3): `/onboarding` after every fresh session, prefilled free username, reserved names, diet, ≤ 5 cuisines, home area, 18+ required; "I'm under 18" deletes the account; `?next=` resume
-- [ ] Device-save import (E1-4) and member saves/lists
+- [x] Member saves to "Want to try" and "Been there" default lists (E9-2), device-save import at sign-in (E1-4, D42), `/saved` member view; migration `20261025122537_lists`
+- [ ] Custom lists (E9-3) and public list pages (E9-4, P5 map)
 - [ ] Settings: sessions, export, delete
-- [ ] Ratings + aspect ratings + score jobs
-- [ ] Trust levels, rate limits, lists
+- [x] R1 ratings (docs/CONTRIBUTIONS.md): lifecycle columns (D43), `dish_ratings` with history, aspect ratings, brand affiliations; synchronous recompute (D46); rate sheet on branch and dish pages with sign-in resume (W3, E6-1, E6-2, E6-4); aspect summary on branch page; per-trust daily quotas (D50); sample ratings in seed (D44); migration `20261104175853_ratings_lifecycle`
+- [x] R2 missing dishes (docs/CONTRIBUTIONS.md §5): fingerprint with protected canonical names (D48), `branch_dish_aliases`, "Add and rate" in the rate sheet (Gate 1 + Gate 2), pending cards with "New" badge, activation by trust-weighted corroboration (D47) or confident canonical match, `review_tasks`, read-side filters (only live dishes at listed branches rank or search), new-dish quota (D52); migration `20261108170450_dish_contributions`, `bun run db:backfill` for existing rows
+- [x] Inngest: `/api/inngest`, nightly trust job (§2.2, D53) chained into the full score recompute (D46, D54); `bun run inngest:dev`
+- [ ] R3 add a place, R4 Ops queue and merges, R5 owner claims
+- [x] Trust levels computed nightly (D53); §7.1 quotas for ratings and new dishes (D50). Quotas for posts, comments, votes, reports and uploads arrive with those features
 - [ ] Exit criteria met
 
 ## P4 Posts, comments, communities
