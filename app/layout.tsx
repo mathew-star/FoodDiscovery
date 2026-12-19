@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Bricolage_Grotesque, Inder } from 'next/font/google';
+import { Bricolage_Grotesque, Inder, Geist } from 'next/font/google';
 import Script from 'next/script';
 import { vegOnlyBootScript } from '@/features/dishes/lib/veg-only';
 import { ServiceWorkerRegistration } from '@/features/shell/components/service-worker.client';
@@ -8,6 +8,8 @@ import { siteUrl } from '@/shared/config/site';
 import { cn } from '@/shared/lib/cn';
 import { ToastProvider } from '@/shared/ui/toast.client';
 import './globals.css';
+
+const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
 const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],
@@ -37,7 +39,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang={defaultLocale} suppressHydrationWarning className={cn(bricolage.variable, inder.variable)}>
+    <html lang={defaultLocale} suppressHydrationWarning className={cn(bricolage.variable, inder.variable, "font-sans", geist.variable)}>
       <head>
         <Script
           id="fdn-diet"

@@ -10,7 +10,7 @@ import { useToast } from '@/shared/ui/toast.client';
 type BeforeInstallPromptEvent = Event & { prompt: () => Promise<void> };
 
 /** Uses the browser's install prompt when it offers one, otherwise explains the menu path. */
-export function InstallButton() {
+export function InstallButton({ className }: { className?: string }) {
   const toast = useToast();
   const deferred = useRef<BeforeInstallPromptEvent | null>(null);
 
@@ -34,7 +34,11 @@ export function InstallButton() {
   }
 
   return (
-    <button type="button" onClick={install} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+    <button
+      type="button"
+      onClick={install}
+      className={className ?? buttonVariants({ variant: 'outline', size: 'sm' })}
+    >
       <Smartphone aria-hidden="true" strokeWidth={2.5} />
       {t('landing.cta.install')}
     </button>

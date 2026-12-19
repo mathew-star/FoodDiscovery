@@ -901,46 +901,257 @@
       "cuisines": "Pick up to 5 cuisines."
     }
   },
-  "ratings": {
-    "rate": "Rate",
-    "sheet": {
-      "title": "Rate {place}",
-      "description": "Tap what you ate and give each a verdict.",
-      "whatDidYouEat": "What did you eat?",
-      "findDish": "Find a dish",
-      "dishChoices": "Dishes at this place",
-      "noMatch": "No dish here by that name yet. Type the full name to add it.",
-      "remove": "Remove",
-      "howWasPlace": "How was the place? (optional)",
-      "value": "Value",
-      "service": "Service",
-      "ambience": "Ambience",
-      "good": "Good",
-      "okay": "Okay",
-      "poor": "Poor",
-      "wouldReturn": "Go back?",
-      "yes": "Yes",
-      "no": "No",
-      "save": "Save ratings",
-      "saveCount": "Save {count} ratings",
-      "saving": "Saving",
-      "note": "Rating a dish again replaces your earlier verdict. Your old one stays in your history.",
-      "nothing": "Pick a dish and a verdict, or tell us how the place was.",
-      "onboarding": "Finish your profile first; it takes a minute.",
-      "finishProfile": "Finish your profile",
-      "limited": "You’ve rated a lot today. Try again tomorrow.",
-      "failed": "That didn’t save. Try again.",
-      "thanksTitle": "Thanks. Your ratings are in.",
-      "thanksBody": "They help the next person decide what to order at {place}.",
-      "done": "Done",
-      "saveOne": "Save 1 rating",
-      "addDish": "Add “{name}” and rate it",
-      "newDishes": "Dishes you are adding",
-      "dietOf": "Diet of {name}",
-      "priceOptional": "Price (optional)",
-      "finishNewDish": "Pick veg, egg or non-veg and a verdict for each dish you added.",
-      "badName": "That doesn’t look like a dish name. Use the name on the menu."
+  "home": {
+    "nav": {
+      "label": "Main",
+      "home": "FDN home",
+      "city": "First city: Hyderabad",
+      "how": "How it works",
+      "faq": "Questions",
+      "explore": "Explore nearby",
+      "search": "Search dishes",
+      "dishes": "Dishes"
     },
-    "wouldReturnPct": "{pct}% would go back"
+    "hero": {
+      "title": "Know what to order before you go",
+      "lead": "Search a dish, see what locals loved, and walk in knowing.",
+      "searchLabel": "Search a dish, restaurant or area",
+      "placeholder": "Try haleem or Irani chai",
+      "submit": "Search",
+      "quick": "Popular",
+      "chips": {
+        "biryani": "Biryani",
+        "haleem": "Haleem",
+        "chai": "Irani chai",
+        "late": "Late night"
+      }
+    },
+    "pipe": {
+      "search": {
+        "query": "biryani",
+        "s1": "Mutton dum biryani",
+        "s1meta": "3 places open now",
+        "s2": "Chicken dum biryani",
+        "s2meta": "Dish",
+        "s3": "Biryani in Old City",
+        "s3meta": "Area"
+      }
+    },
+    "cravings": {
+      "title": "What locals are craving",
+      "lead": "Open a dish to see every place that serves it, best first.",
+      "best": "Best at {place}",
+      "loved": "{pct}% loved",
+      "sample": "Sample rankings from our launch catalogue.",
+      "all": "All dishes",
+      "new": "Still collecting verdicts"
+    },
+    "verdict": {
+      "title": "How was the dish?",
+      "lead": "Pick a verdict to see what it means.",
+      "stillTrue": "Still true?",
+      "yes": "Yes",
+      "changed": "It changed",
+      "pick": "Pick a verdict",
+      "defs": {
+        "loved": "I’d come back for this dish.",
+        "good": "I’d order it again.",
+        "okay": "It was fine. I’d try something else next time.",
+        "skip": "I’d suggest ordering something else."
+      },
+      "example": "Example ratings",
+      "dish": "Mutton haleem",
+      "scope": "These verdicts are for the dish at this branch."
+    },
+    "battle": {
+      "title": "Two biryanis, you pick",
+      "lead": "Dish Battles put two branches side by side. The split stays hidden until you vote.",
+      "question": "Better mutton dum biryani tonight?",
+      "yourPick": "Your pick",
+      "note": "A sample battle. Members vote in the app; guests can watch.",
+      "again": "Pick again",
+      "or": "or",
+      "pick": "Pick this one",
+      "plate": "Full plate",
+      "away": "away",
+      "vs": "vs"
+    },
+    "faq": {
+      "title": "Fair questions first",
+      "lead": "How FDN works, and what we will never do."
+    },
+    "close": {
+      "title": "Hungry now?",
+      "lead": "Start with a dish. We’ll show you where.",
+      "primary": "Start exploring"
+    },
+    "mobile": {
+      "label": "Quick actions",
+      "search": "Search",
+      "explore": "Explore nearby"
+    },
+    "footer": {
+      "line": "Dish-first food discovery, starting in Hyderabad",
+      "explore": "Explore",
+      "company": "FDN",
+      "promise": "No paid rankings, ever.",
+      "signIn": "Sign in",
+      "saved": "Saved places"
+    },
+    "oneDecision": {
+      "title": "One dinner shouldn’t take six apps",
+      "lead": "Maps for hours, delivery apps for prices, star ratings for guesswork. One dish page puts every answer in one place.",
+      "photoNote": "Illustrative dish photo",
+      "dish": "Mutton dum biryani",
+      "branch": "Deccan Degh House, Old City",
+      "priceLabel": "Full plate",
+      "verdictValue": "78% loved",
+      "ratingCount": "318 local ratings",
+      "hoursValue": "Open until 23:30",
+      "confirmed": "Confirmed 2h ago",
+      "quote": "“Meat falls off the bone, rice still has bite. Go before 9 or it’s gone.”",
+      "quoteAuthor": "Local diner, posted on-site",
+      "cta": "See how a dish page works"
+    },
+    "startWith": {
+      "title": "Start with what you know",
+      "lead": "Pick how you’re deciding right now. Every view leads with dishes, prices, and honest verdicts.",
+      "tabListLabel": "Ways to start a food decision",
+      "tabs": {
+        "craving": "I’m craving a dish",
+        "restaurant": "I’m at a restaurant",
+        "plan": "I have a plan",
+        "area": "I’m exploring an area"
+      },
+      "craving": {
+        "heading": "Mutton dum biryani",
+        "sub": "Three places serving it nearby, ranked by local verdicts",
+        "cta": "Compare haleem near you"
+      },
+      "restaurant": {
+        "heading": "What to order here",
+        "sub": "Noor-e-Deccan Kitchen, Old City",
+        "tipLabel": "Diner tip",
+        "tip": "“Ask for the double-ka-meetha warm; the lunch batch sells out by 2:30 pm.”",
+        "cta": "See what to order at this branch"
+      },
+      "plan": {
+        "heading": "Practical filter in action",
+        "filterLate": "Late night",
+        "filterBudget": "Under ₹300",
+        "cta": "Filter late-night picks under ₹300"
+      },
+      "area": {
+        "heading": "Old City stops open now",
+        "sub": "What’s open, how far away it is, and one dish worth ordering",
+        "cta": "Browse nearby stops"
+      }
+    },
+    "community": {
+      "title": "Ask someone who’s eaten there",
+      "lead": "Real questions, curated lists, and live hours updates from locals who actually went.",
+      "questionLabel": "Community question",
+      "question": "“Where can I get a crisp masala dosa after 11 pm that isn’t soggy from delivery?”",
+      "answerLabel": "Most helpful answer",
+      "answer": "Gulmohar Tiffins keeps the tawa hot until 1 am on weekends. Sit at the counter and order the ghee roast dosa; skip the idli late at night.",
+      "answerLink": "Gulmohar Tiffins, Banjara Hills",
+      "listLabel": "Community collection",
+      "listTitle": "Three Irani chai stops worth a detour",
+      "trustLabel": "Confirmed update",
+      "trustTitle": "Closing time confirmed yesterday",
+      "trustDetail": "Gulmohar Tiffins stays open until 01:00 Thu–Sun, confirmed by two locals.",
+      "cta": "Browse community discussions"
+    },
+    "common": {
+      "km": "{km} km",
+      "openTill": "Open till {time}",
+      "opensAt": "Opens {time}",
+      "openNow": "Open now",
+      "lovedBy": "{pct}% loved"
+    },
+    "stackFact": {
+      "label": "Mutton dum biryani, full plate",
+      "checked": "Checked 3 days ago"
+    },
+    "alt": {
+      "biryani": "Mutton dum biryani in a copper handi, the dough seal just broken",
+      "chai": "Irani chai in a glass beside Osmania biscuits on a marble café table",
+      "paya": "A bowl of paya beside torn sheermal, the Charminar lit up behind"
+    },
+    "story": {
+      "label": "A sample walk through the FDN app",
+      "pause": "Pause the app preview",
+      "play": "Play the app preview",
+      "next": "Next screen",
+      "count": "Sample data, screen {n} of 4",
+      "scenes": {
+        "search": "Search a craving",
+        "dish": "See every place, ranked",
+        "reviews": "Read what locals said",
+        "place": "Know what to order"
+      },
+      "dish": {
+        "verdicts": "Locals’ verdicts",
+        "best": "Best places for it",
+        "open": "Open now"
+      },
+      "reviews": {
+        "title": "Verdicts on this dish",
+        "helpful": "Helpful {n}",
+        "founding": "Founding member",
+        "disclosed": "Free meal, not counted",
+        "r1": "Meat falls off the bone, rice still has bite. Go before 9 or it’s gone.",
+        "r2": "Great masala, slightly oily. Half plate is plenty for one.",
+        "r3": "Invited tasting. Loved it, but my vote doesn’t count.",
+        "place": "See the place"
+      },
+      "place": {
+        "order": "What to order here",
+        "skip": "Regulars skip",
+        "directions": "Directions",
+        "km": "{km} km away"
+      }
+    },
+    "trust": {
+      "title": "Trust is never for sale",
+      "lead": "Scores come from locals who ate there. Nothing paid can move them.",
+      "labelTitle": "How a score is earned",
+      "rules": {
+        "pay": {
+          "k": "Paid placement",
+          "v": "None, ever",
+          "note": "No sponsored slots, no boosts. Rank comes from verdicts alone."
+        },
+        "disclosed": {
+          "k": "Free or hosted meals",
+          "v": "Tagged, never counted",
+          "note": "Shown on the post so you can judge it, left out of the score."
+        },
+        "trust": {
+          "k": "Brand-new accounts",
+          "v": "Count half"
+        },
+        "fakes": {
+          "k": "Sudden bursts of ratings",
+          "v": "Held for review",
+          "note": "More than 4× a branch’s usual daily ratings in a day waits for a moderator."
+        },
+        "facts": {
+          "k": "Prices and hours",
+          "v": "Dated, one tap to check",
+          "note": "Every price and closing time shows when it was last confirmed."
+        }
+      },
+      "weights": {
+        "title": "How much one rating counts",
+        "regular": "Regular local",
+        "new": "Brand-new account",
+        "hosted": "Free or hosted meal"
+      },
+      "burst": {
+        "chart": "Illustration: ratings per day at one branch",
+        "line": "4× usual"
+      }
+    }
   }
 }

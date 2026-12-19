@@ -38,6 +38,7 @@ describe('proxy matcher', () => {
     '/settings',
     '/admin',
     '/admin/queues',
+    '/landing/biryani.jpg',
     '/api/auth/session',
     '/_next/static/chunk.js',
     '/manifest.webmanifest',
