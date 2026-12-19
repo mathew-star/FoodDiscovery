@@ -111,10 +111,11 @@ export const proofSets: Record<ProofSetId, ProofSet> = {
   },
 };
 
+/** Same sample figures as the "Start with what you know" craving rows, so the page never contradicts itself. */
 export const heroBattle = {
   sides: [
-    { id: 'a', place: places.deccanOldCity },
-    { id: 'b', place: places.hitechBiryani },
+    { id: 'a', place: places.deccanOldCity, pricePaise: 36_000, distanceKm: '1.8 km' },
+    { id: 'b', place: places.hitechBiryani, pricePaise: 34_000, distanceKm: '6.1 km' },
   ],
 } as const;
 
@@ -394,4 +395,95 @@ export const faqVotes: Record<FaqId, number> = {
   location: 129,
   wrong: 97,
   delete: 71,
+};
+
+/* Home page: the cravings rail. Only dishes with a sample ranking above carry a loved share. */
+
+/* Home page: the walkthrough's sample ranking for one craving. */
+export const biryaniBoard: Pick<
+  LeaderboardEntry,
+  'place' | 'pricePaise' | 'distanceKm' | 'opensAt' | 'lovedPct'
+>[] = [
+  { place: places.deccanOldCity, pricePaise: 36_000, distanceKm: 1.8, opensAt: null, lovedPct: 78 },
+  { place: places.hitechBiryani, pricePaise: 34_000, distanceKm: 8.4, opensAt: null, lovedPct: 74 },
+  { place: places.shahi, pricePaise: 42_000, distanceKm: 5.4, opensAt: '12:00', lovedPct: 71 },
+  { place: places.deccanBanjara, pricePaise: 38_000, distanceKm: 4, opensAt: null, lovedPct: 69 },
+];
+
+export type CravingTone = 'saffron' | 'loved' | 'chilli' | 'clay' | 'night';
+export type Craving = {
+  dish: string;
+  slug: string;
+  place: DemoPlace;
+  lovedPct: number | null;
+  diet: Diet;
+  tone: CravingTone;
+};
+
+export const cravings: Craving[] = [
+  {
+    dish: 'Mutton dum biryani',
+    slug: 'mutton-dum-biryani',
+    place: places.deccanOldCity,
+    lovedPct: 78,
+    diet: 'nonveg',
+    tone: 'saffron',
+  },
+  {
+    dish: 'Irani chai',
+    slug: 'irani-chai',
+    place: places.qamarOldCity,
+    lovedPct: 71,
+    diet: 'veg',
+    tone: 'night',
+  },
+  {
+    dish: 'Paya nihari',
+    slug: 'paya-nihari',
+    place: places.raatKiRasoi,
+    lovedPct: null,
+    diet: 'nonveg',
+    tone: 'chilli',
+  },
+  {
+    dish: 'Mutton haleem',
+    slug: 'mutton-haleem',
+    place: places.noorOldCity,
+    lovedPct: 84,
+    diet: 'nonveg',
+    tone: 'clay',
+  },
+  {
+    dish: 'Pesarattu',
+    slug: 'pesarattu',
+    place: places.pesarattuCo,
+    lovedPct: null,
+    diet: 'veg',
+    tone: 'loved',
+  },
+  {
+    dish: 'Double ka meetha',
+    slug: 'double-ka-meetha',
+    place: places.deccanOldCity,
+    lovedPct: 61,
+    diet: 'veg',
+    tone: 'saffron',
+  },
+];
+
+/* Home page: the sample battle's split, shown only after a pick. */
+export const battleShares: Record<'a' | 'b', number> = { a: 57, b: 43 };
+
+/* The hero's app story: one dish followed from search to the door. Illustrative, labelled as sample. */
+export const storyShares = { loved: 78, good: 14, okay: 5, skip: 3 } satisfies Record<Sentiment, number>;
+
+export const storyReviewIds = ['r1', 'r2', 'r3'] as const;
+export type StoryReviewId = (typeof storyReviewIds)[number];
+export const storyReviews: Record<
+  StoryReviewId,
+  { user: string; verdict: Sentiment; helpful: number; founding: boolean; disclosed: boolean }
+> = {
+  r1: { user: '@sana.eats', verdict: 'loved', helpful: 48, founding: true, disclosed: false },
+  r2: { user: '@fz_khan', verdict: 'good', helpful: 21, founding: false, disclosed: false },
+  r3: { user: '@meher', verdict: 'loved', helpful: 9, founding: false, disclosed: true },
 };

@@ -1,4 +1,10 @@
 @import 'tailwindcss';
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+/*
+  ---break---
+*/
+@custom-variant dark (&:is(.dark *));
 
 /*
   FDN design system tokens. Source of truth: docs/DESIGN-SYSTEM.md (§3 colour, §6 shape, §8 motion, §12 tokens).
@@ -31,6 +37,79 @@
   --dur-collapse: 600ms;
   --dur-pop: 450ms;
   --dur-flash: 800ms;
+
+  /* Landing theme tokens: Fresh Herb & Terracotta (consumed by features/landing/styles/tokens.css). */
+  --lp-paper: #fafbf8;
+  --lp-paper-2: #ffffff;
+  --lp-paper-3: #e8eedc;
+  --lp-ink: #19231d;
+  --lp-ink-2: #445249;
+  --lp-muted: #526157;
+  --lp-rule: #d5dfd0;
+  --lp-rule-strong: #b8c6b2;
+  --lp-brand: #214c38;
+  --lp-brand-2: #2c6148;
+  --lp-brand-ink: #fafbf8;
+  --lp-on-brand-2: #e8eedc;
+  --lp-accent: #b54720;
+  --lp-accent-hover: #973918;
+  --lp-accent-ink: #fafbf8;
+  --lp-accent-soft: #f7e6df;
+  --lp-focus: #b54720;
+  --lp-dusk: #19231d;
+  --lp-dusk-2: #233028;
+  --lp-dusk-rule: #34453b;
+  --lp-on-dusk: #fafbf8;
+  --lp-on-dusk-2: #b8c4bc;
+  --lp-scrim: #111814;
+  --lp-loved: #214c38;
+  --lp-loved-soft: #e8eedc;
+  --lp-loved-ink: #193b2b;
+  --lp-good: #c88a16;
+  --lp-good-soft: #fbf0d6;
+  --lp-good-ink: #704b06;
+  --lp-okay: #6b7870;
+  --lp-okay-soft: #e9edea;
+  --lp-okay-ink: #3f4842;
+  --lp-skip: #b54720;
+  --lp-skip-soft: #f7e6df;
+  --lp-skip-ink: #8c3415;
+  --lp-shadow-card: 0 1px 2px rgb(25 35 29 / 0.05), 0 12px 32px rgb(25 35 29 / 0.07);
+  --lp-shadow-lift: 0 1px 2px rgb(25 35 29 / 0.06), 0 6px 16px rgb(25 35 29 / 0.06);
+  --lp-shadow-phone: 0 40px 80px rgb(25 35 29 / 0.22), 0 10px 24px rgb(25 35 29 / 0.12);
+  --lp-shadow-elevated: 0 30px 60px rgb(25 35 29 / 0.24);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
 }
 
 @theme inline {
@@ -53,7 +132,7 @@
 
   --font-*: initial;
   --font-display: var(--fdn-font-display);
-  --font-sans: var(--fdn-font-body);
+  --font-sans: var(--font-sans);
   /* Legacy alias: there is no monospace font in FDN (§4.1). */
   --font-mono: var(--fdn-font-body);
 
@@ -76,6 +155,45 @@
   --animate-live-dot: pulse-dot 2s ease-in-out infinite;
   --animate-panel-in: panel-in var(--dur-swap) ease-out;
   --animate-flash: flash var(--dur-flash) ease-out;
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 /* Type scale (§4.2). Named type-* so they never collide with text colour utilities. */
@@ -246,6 +364,7 @@
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 88px;
     background: var(--fdn-cream);
+    @apply font-sans;
   }
 
   body {
@@ -259,6 +378,7 @@
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    @apply bg-background text-foreground;
   }
 
   /* Keep content clear of the fixed mobile bottom bar (§7.12). */
@@ -308,6 +428,9 @@
   details > summary::-webkit-details-marker {
     display: none;
   }
+  * {
+    @apply border-border outline-ring/50;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -319,4 +442,40 @@
     transition-duration: 1ms !important;
     scroll-behavior: auto !important;
   }
+}
+/*
+  ---break---
+*/
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(80.714% 0.23513 147.227);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
 }

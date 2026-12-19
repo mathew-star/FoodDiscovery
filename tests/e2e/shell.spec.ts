@@ -20,10 +20,8 @@ async function expectNoSeriousViolations(page: Page): Promise<void> {
 
 test('landing page leads into the city', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Know exactly what to order, before you go.',
-  );
-  await page.getByRole('main').getByRole('link', { name: 'Explore Hyderabad' }).first().click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Know what to order before you go');
+  await page.getByRole('main').getByRole('link', { name: 'Start exploring' }).first().click();
   await expect(page).toHaveURL(/\/hyderabad$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hyderabad, what are we eating?');
 });
